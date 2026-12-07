@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şan Dersi</title>
+<meta name="description" content="Çocuklar için canlı şan dersi: mikrofondan sesi dinler, söylenen notayı (Do Re Mi Fa Sol La Si) ve ses şiddetini gerçek zamanlı gösterir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   children's singing lesson: bright, playful, encouraging, big and clear
+   IDEA    a classroom xylophone with seven coloured bars Do–Si, plus a singer's tuner
+   PICTURE the live note card painted in the sung note's colour; the xylophone bar lights up and a little face hops to it
+   COLOUR  white / night-plum ground, ink #1d1530, seven bar colours red→purple, one per note
+   TYPE    Baloo 2 800 display + Nunito text
+   LAYOUT  laptop: note card | intensity meter | voice trail, xylophone full width below; phone: card+meter, trail, xylophone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16102a);--ink:light-dark(#1d1530,#f3efff);--soft:light-dark(#f4f1fa,#221a3b);--line:light-dark(#e2daef,#3a2e5a);--mute:light-dark(#655c7a,#aea4c8);--wood:light-dark(#c08a52,#7a5532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #0288d1;outline-offset:3px}
+.rainbow{display:flex;height:8px}
+.rainbow i{flex:1}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px max(3vw,16px);max-width:1320px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:46px;height:46px;flex:none}
+h1{font:800 clamp(28px,3.4vw,40px)/1.05 "Baloo 2",ui-rounded,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--mute);font-size:15px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:0 18px;min-height:44px;font-weight:800}
+.seg button:hover{background:var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mic{border:0;border-radius:999px;min-height:48px;padding:0 22px 0 16px;display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;background:#e53935;color:#fff;box-shadow:0 4px 0 #a5221f}
+.mic:active{transform:translateY(2px);box-shadow:0 2px 0 #a5221f}
+.mic .ico{width:22px;height:22px;fill:currentColor;flex:none}
+.mic.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.mic.on .ico{color:#3ccf5e;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{padding:0 max(3vw,16px) 36px;max-width:1320px;margin:0 auto}
+.err{background:#fde7e7;color:#7a1414;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-weight:700}
+.game{display:none;align-items:center;flex-wrap:wrap;gap:12px 20px;background:var(--ink);color:var(--bg);border-radius:24px;padding:12px 16px;margin-bottom:16px}
+body.ladder .game{display:flex}
+.gT{display:flex;align-items:center;gap:10px;font-weight:800}
+.chip{display:inline-grid;place-items:center;min-width:84px;height:56px;padding:0 14px;border-radius:16px;font:800 34px/1 "Baloo 2",ui-rounded,sans-serif;background:var(--c,#888);color:var(--i,#fff)}
+.gMid{flex:1 1 220px}
+.gMsg{font-weight:800;font-size:18px;margin-bottom:6px}
+.prog{height:12px;border-radius:6px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fbc02d;border-radius:6px}
+.stars{display:flex;flex-wrap:wrap;gap:2px}
+.stars svg{width:24px;height:24px;fill:color-mix(in srgb,var(--bg) 25%,transparent)}
+.stars svg.on{fill:#fbc02d}
+.gB{display:flex;gap:8px}
+.btn{border:2px solid currentColor;background:none;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800}
+.btn.pri{background:#fbc02d;border-color:#fbc02d;color:#1d1530}
+.stage{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) 108px minmax(0,1fr);grid-template-areas:"card meter trail"}
+.card{grid-area:card;position:relative;border-radius:28px;padding:16px 22px 18px;background:var(--nc,var(--soft));color:var(--ni,var(--ink));transition:background-color .12s;display:flex;flex-direction:column;min-height:380px}
+.cardTop{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:15px}
+.cardTop span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font:800 clamp(92px,12vw,170px)/.9 "Baloo 2",ui-rounded,system-ui,sans-serif;letter-spacing:-.03em;padding-top:10px}
+.big sub{font-size:.26em;align-self:flex-end;margin-bottom:.4em;opacity:.7;letter-spacing:0}
+.idle .big{opacity:.35}
+.letter{text-align:center;font-weight:800;font-size:16px;opacity:.8;min-height:24px}
+.tuner{position:relative;height:46px;margin-top:8px}
+.track{position:absolute;left:0;right:0;top:16px;height:14px;border-radius:8px;background:rgba(0,0,0,.14)}
+.zone{position:absolute;top:0;bottom:0;left:50%;width:80%;transform:translateX(-50%);background:rgba(255,255,255,.55);border-radius:8px}
+.mid{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:currentColor;opacity:.5}
+.needle{position:absolute;top:4px;left:50%;width:8px;height:38px;margin-left:-4px;border-radius:4px;background:currentColor;opacity:0;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.needle.on{opacity:1}
+.tl{display:flex;justify-content:space-between;font-weight:800;font-size:14px;opacity:.85}
+.hint{text-align:center;font:800 clamp(18px,2vw,22px)/1.2 Nunito,ui-rounded,sans-serif;margin-top:8px;min-height:27px}
+.meter{grid-area:meter;border-radius:28px;background:var(--soft);padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+h2{font-size:15px;line-height:1.2;margin:0;font-weight:800}
+.tube{position:relative;flex:1;width:46px;min-height:170px;border-radius:23px;overflow:hidden;background:linear-gradient(to top,#2e9142,#7cc242 35%,#fbc02d 62%,#f57c00 80%,#e53935)}
+.cover{position:absolute;left:0;right:0;top:0;height:100%;background:var(--line)}
+.peak{position:absolute;left:4px;right:4px;height:4px;bottom:0;border-radius:2px;background:var(--ink);opacity:0}
+.gate{position:absolute;left:0;right:0;border-top:2px dashed var(--mute)}
+.pct{font:800 30px/1 "Baloo 2",ui-rounded,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pct span{font:700 13px Nunito,sans-serif;color:var(--mute)}
+.db{font-size:14px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lvl{font-weight:800;font-size:15px;line-height:1.2}
+.trailBox{grid-area:trail;border-radius:28px;background:var(--soft);padding:14px 14px 10px;display:flex;flex-direction:column}
+.trailBox h2 span{font-weight:700;color:var(--mute);font-size:13px;margin-left:6px}
+.fig{position:relative;flex:1;min-height:300px;margin-top:6px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.xylo{margin-top:16px;background:var(--soft);border-radius:28px;padding:6px clamp(10px,2.4vw,30px) 10px}
+.lane{position:relative;height:50px}
+.ball{position:absolute;top:4px;left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--bc,#999);color:var(--bi,#fff);opacity:0;transition:left .08s linear,opacity .2s;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.ball.on{opacity:1}
+.ball svg{width:100%;height:100%;fill:currentColor}
+.ball ellipse{transform-box:fill-box;transform-origin:center}
+.bars{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:100%;gap:clamp(6px,1.4vw,18px);align-items:center;height:clamp(150px,20vw,210px)}
+.rails{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bar{position:relative;height:var(--h);border:0;border-radius:14px;background:var(--c);color:var(--i);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 clamp(18px,2.6vw,32px)/1 "Baloo 2",ui-rounded,sans-serif;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),inset 0 6px 0 rgba(255,255,255,.28);transition:transform .1s,filter .1s}
+.bar::before,.bar::after{content:"";position:absolute;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.bar::before{top:12%}
+.bar::after{bottom:12%}
+.bar small{font:800 13px Nunito,sans-serif;opacity:.75;margin-top:4px}
+.bar:hover{filter:brightness(1.06)}
+.bar.hit{transform:translateY(-10px) scale(1.04);filter:brightness(1.1) saturate(1.15);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 0 0 4px var(--soft),0 0 0 9px var(--c)}
+.bar.tgt{outline:4px dashed var(--ink);outline-offset:6px}
+.tip{margin:8px 0 0;text-align:center;color:var(--mute);font-size:14px;font-weight:700}
+.settings{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.set{background:var(--soft);border-radius:20px;padding:12px 16px 14px}
+.t{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
+select{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:#8e24aa}
+.note{margin:6px 0 0;color:var(--mute);font-size:13px;line-height:1.4}
+.seg.sm button{padding:0 14px}
+.how{margin-top:16px;border-top:2px solid var(--soft);padding-top:14px;color:var(--mute);font-size:15px}
+.how h2{color:var(--ink);margin-bottom:4px}
+.how ol{margin:0;padding-left:20px;columns:2 340px;column-gap:32px}
+.how li{margin:2px 0;break-inside:avoid}
+.how b{color:var(--ink)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+#fx i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+@media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr) 100px;grid-template-areas:"card meter" "trail trail"}.fig{min-height:260px}}
+@media(max-width:600px){header{padding-top:10px;gap:10px}.brand p{display:none}.brand svg{width:40px;height:40px}header>.seg{order:2;flex:1 1 100%}.seg button{flex:1;padding:0 10px}.mic{order:1;padding:0 16px 0 12px}.mic .lg{display:none}#micTxt{text-transform:capitalize}.stage{grid-template-columns:minmax(0,1fr) 78px;gap:10px}.card{min-height:320px;padding:14px 14px 14px;border-radius:22px}.meter{border-radius:22px;padding:12px 4px}.tube{width:36px}.pct{font-size:24px}.bar{border-radius:10px}.bar small{display:none}.bar::before,.bar::after{width:8px;height:8px;margin-left:-4px}.xylo{border-radius:22px}.chip{min-width:70px;height:48px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rainbow" aria-hidden="true"><i style="background:#e53935"></i><i style="background:#f57c00"></i><i style="background:#fbc02d"></i><i style="background:#2e9142"></i><i style="background:#0288d1"></i><i style="background:#3949ab"></i><i style="background:#8e24aa"></i></div>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fbc02d"/><ellipse cx="20" cy="32.5" rx="6.6" ry="5" transform="rotate(-22 20 32.5)" fill="#1d1530"/><rect x="24.2" y="10" width="3.2" height="22" rx="1.2" fill="#1d1530"/><path d="M27.4 10c2.5 4.5 9.5 5 8.2 12.6-1.2-4.2-4.6-5.6-8.2-6.4z" fill="#1d1530"/></svg>
+    <div><h1>Şan Dersi</h1><p>Do Re Mi Fa Sol La Si: sesini ekranda gör</p></div>
+  </div>
+  <div class="seg" role="group" aria-label="Mod">
+    <button id="mFree" aria-pressed="true">Serbest</button>
+    <button id="mLadder" aria-pressed="false">Merdiven oyunu</button>
+  </div>
+  <button id="micBtn" class="mic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="lg">Mikrofonu </span><span id="micTxt">aç</span></span></button>
+</header>
+<main>
+  <div id="err" class="err" hidden></div>
+  <section class="game" id="game" aria-label="Merdiven oyunu">
+    <div class="gT"><span>Hedef</span><b class="chip" id="tChip">Do</b></div>
+    <div class="gMid"><div class="gMsg" id="gMsg">Başla’ya bas, notayı dinle, sonra aynısını söyle.</div><div class="prog"><i id="prog"></i></div></div>
+    <div class="stars" id="stars"></div>
+    <div class="gB"><button class="btn" id="replay">Tekrar dinle</button><button class="btn pri" id="gStart">Başla</button></div>
+  </section>
+  <section class="stage">
+    <div class="card idle" id="card">
+      <div class="cardTop"><span id="status">Mikrofon kapalı</span><span id="hz">— Hz</span></div>
+      <div class="big"><span id="nName">♪</span><sub id="nOct"></sub></div>
+      <div class="letter" id="nLet"></div>
+      <div class="tuner" aria-hidden="true"><div class="track"><div class="zone" id="zone"></div><div class="mid"></div></div><div class="needle" id="needle"></div></div>
+      <div class="tl" aria-hidden="true"><span>↓ pes</span><span>tam</span><span>tiz ↑</span></div>
+      <div class="hint" id="hint">Mikrofonu aç ve bir nota söyle</div>
+    </div>
+    <div class="meter">
+      <h2>Ses şiddeti</h2>
+      <div class="tube" aria-hidden="true"><div class="cover" id="cover"></div><div class="gate" id="gate"></div><div class="peak" id="peak"></div></div>
+      <div class="pct"><b id="pct">0</b><span>/100</span></div>
+      <div class="db" id="db">— dB</div>
+      <div class="lvl" id="lvl">Sessiz</div>
+    </div>
+    <div class="trailBox">
+      <h2>Sesinin yolu<span>son 8 saniye · çizgi kalınlığı = şiddet</span></h2>
+      <div class="fig"><canvas id="trail" aria-label="Zamanla söylenen notaların çizgisi"></canvas></div>
+    </div>
+  </section>
+  <section class="xylo" aria-label="Ksilofon">
+    <div class="lane"><div class="ball" id="ball" aria-hidden="true"><svg viewBox="0 0 42 42"><circle cx="14.5" cy="16" r="2.8"/><circle cx="27.5" cy="16" r="2.8"/><ellipse id="mouth" cx="21" cy="28" rx="5" ry="5.5"/></svg></div></div>
+    <div class="bars" id="bars"><svg class="rails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="14" x2="100" y2="30" stroke="var(--wood)" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linecap="round"/><line x1="0" y1="86" x2="100" y2="70" stroke="var(--wood)" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></div>
+    <p class="tip" id="tip">Bir çubuğa dokun, o notanın sesini duy.</p>
+  </section>
+  <section class="settings" aria-label="Ayarlar">
+    <div class="set"><label class="t" for="sBase">Ses aralığı</label>
+      <select id="sBase"><option value="60">Çocuk / kadın sesi (Do4 · 262 Hz)</option><option value="48">Erkek sesi (Do3 · 131 Hz)</option><option value="72">Çok ince ses (Do5 · 523 Hz)</option></select>
+      <p class="note">Merdivenin başladığı Do ve çizginin aralığı.</p></div>
+    <div class="set"><span class="t">Zorluk</span>
+      <div class="seg sm" id="sTol" role="group" aria-label="Zorluk"><button data-v="40">Kolay</button><button data-v="25">Orta</button><button data-v="12">Zor</button></div>
+      <p class="note" id="tolNote"></p></div>
+    <div class="set"><label class="t" for="sDir">Merdiven yönü</label>
+      <select id="sDir"><option value="up">Yukarı çık (Do → üst Do)</option><option value="down">Aşağı in (üst Do → Do)</option><option value="updown">Çık ve geri in</option></select>
+      <label class="chk"><input type="checkbox" id="sOct"> Oktav fark etmesin</label></div>
+    <div class="set"><label class="t" for="sSens">Mikrofon hassasiyeti</label>
+      <input type="range" id="sSens" min="1" max="10" step="1">
+      <p class="note">Oda gürültülüyse azalt, ses algılanmıyorsa artır. Ölçerdeki kesikli çizgi eşiği gösterir.</p></div>
+  </section>
+  <section class="how">
+    <h2>Nasıl kullanılır?</h2>
+    <ol>
+      <li><b>Mikrofonu aç</b>’a bas; Chrome izin sorarsa “İzin ver” de.</li>
+      <li><b>Serbest</b> modda bir nota söyle: adı, rengi, ne kadar pes ya da tiz olduğu ve şiddeti anında görünür.</li>
+      <li><b>Merdiven oyunu</b>nda önce hedef notayı dinle, sonra aynı sesi söyleyip çubuk dolana kadar tut. Her doğru nota bir yıldız.</li>
+      <li>Kulaklık takarsan çalınan örnek ses mikrofona karışmaz. Ksilofon çubuklarına dokunarak notaları dinleyebilirsin.</li>
+    </ol>
+  </section>
+</main>
+<div id="fx" aria-hidden="true"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const NAMES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const LET = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const COLS = ['#e53935','#ec5a24','#f57c00','#f9a21b','#fbc02d','#2e9142','#14917f','#0288d1','#2563c0','#3949ab','#6236a8','#8e24aa'];
+const INKS = COLS.map((c, i) => (i >= 2 && i <= 4) ? '#1d1530' : '#ffffff');
+const NAT = [0, 2, 4, 5, 7, 9, 11];
+const NIDX = {0:0, 2:1, 4:2, 5:3, 7:4, 9:5, 11:6};
+const SEQ = {up:[0,2,4,5,7,9,11,12], down:[12,11,9,7,5,4,2,0], updown:[0,2,4,5,7,9,11,12,11,9,7,5,4,2,0]};
+const HOLD = {40:600, 25:800, 12:1000};
+const TOLTXT = {40:'±40 sent: notaya yakın olmak yeter.', 25:'±25 sent: notayı iyice tutturmak gerek.', 12:'±12 sent: tam ortası, usta işi.'};
+const WIN = 8000, MINF = 65, MAXF = 1400;
+const pcOf = n => ((n % 12) + 12) % 12;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const setT = (el, v) => { if (el._v !== v) { el._v = v; el.textContent = v; } };
+
+const S = {base:60, tol:40, octFree:true, dir:'up', sens:5};
+try { Object.assign(S, JSON.parse(localStorage.getItem('sanDersi') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('sanDersi', JSON.stringify(S)); } catch (e) {} };
+const gateDb = () => -32 - S.sens * 4.5;
+
+/* ---------- xylophone bars ---------- */
+const barsEl = $('bars');
+barsEl.insertAdjacentHTML('beforeend', NAT.map((pc, i) =>
+  `<button class="bar" data-i="${i}" style="--c:${COLS[pc]};--i:${INKS[pc]};--h:${100 - i * 6}%" aria-label="${NAMES[pc]} notasını çal">${NAMES[pc]}<small>${LET[pc]}</small></button>`).join(''));
+const bars = [...barsEl.querySelectorAll('.bar')];
+let centers = [];
+const measure = () => { centers = bars.map(b => b.offsetLeft + b.offsetWidth / 2); };
+const roBars = new ResizeObserver(measure);
+roBars.observe(barsEl);
+
+/* ---------- audio ---------- */
+let ctx = null, an = null, src = null, stream = null, buf = null, yd = null, running = false, muteUntil = 0;
+const ensureCtx = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
+
+function playTone(midi, dur = 1, vol = .32) {
+  const c = ensureCtx(), f = 440 * 2 ** ((midi - 69) / 12), t = c.currentTime + .02;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .03);
+  g.gain.setValueAtTime(vol, t + dur * .55);
+  g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  g.connect(c.destination);
+  [[1, 1], [2, .3], [3, .1]].forEach(([h, a]) => {
+    const o = c.createOscillator(), og = c.createGain();
+    o.frequency.value = f * h; og.gain.value = a;
+    o.connect(og).connect(g); o.start(t); o.stop(t + dur + .05);
+  });
+}
+
+function yin(b, sr) {
+  const W = b.length >> 1;
+  const tMin = Math.max(2, Math.floor(sr / MAXF)), tMax = Math.min(W - 1, Math.ceil(sr / MINF));
+  for (let tau = 1; tau <= tMax; tau++) {
+    let s = 0;
+    for (let j = 0; j < W; j++) { const x = b[j] - b[j + tau]; s += x * x; }
+    yd[tau] = s;
+  }
+  let run = 0;
+  for (let tau = 1; tau <= tMax; tau++) { run += yd[tau]; yd[tau] = run ? yd[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = tMin; t <= tMax; t++) {
+    if (yd[t] < .15) { while (t + 1 <= tMax && yd[t + 1] < yd[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) {
+    let best = tMin;
+    for (let t = tMin; t <= tMax; t++) if (yd[t] < yd[best]) best = t;
+    if (yd[best] > .25) return 0;
+    tau = best;
+  }
+  let bt = tau;
+  if (tau > 1 && tau < tMax) {
+    const a = yd[tau - 1], m = yd[tau], c = yd[tau + 1], den = a + c - 2 * m;
+    if (den) bt = tau + (a - c) / (2 * den);
+  }
+  return sr / bt;
+}
+
+function showErr(msg) { const e = $('err'); e.textContent = msg; e.hidden = !msg; }
+
+async function startMic() {
+  showErr('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr('Bu sayfa mikrofona erişemiyor. Dosyayı Chrome ile açın (çift tıklayın ya da Chrome penceresine sürükleyin) veya https adresinden açın.');
+    return false;
+  }
+  try {
+    ensureCtx();
+    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    await ctx.resume();
+  } catch (e) {
+    showErr(e.name === 'NotAllowedError' ? 'Mikrofon izni verilmedi. Adres çubuğunun solundaki simgeye tıklayın, Mikrofon için “İzin ver” seçin ve sayfayı yenileyin.'
+      : e.name === 'NotFoundError' ? 'Mikrofon bulunamadı. Bir mikrofon ya da kulaklık takıp tekrar deneyin.'
+      : 'Mikrofon açılamadı: ' + e.message);
+    return false;
+  }
+  src = ctx.createMediaStreamSource(stream);
+  an = ctx.createAnalyser();
+  an.fftSize = ctx.sampleRate > 50000 ? 4096 : 2048;
+  an.smoothingTimeConstant = 0;
+  src.connect(an);
+  buf = new Float32Array(an.fftSize);
+  yd = new Float32Array(an.fftSize);
+  running = true;
+  $('micBtn').classList.add('on'); setT($('micTxt'), 'kapat'); setT($('status'), 'Dinliyorum');
+  return true;
+}
+function stopMic() {
+  running = false;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (src) src.disconnect();
+  stream = src = an = null; med.length = 0;
+  $('micBtn').classList.remove('on'); setT($('micTxt'), 'aç'); setT($('status'), 'Mikrofon kapalı');
+  if (G.active && !G.done) { G.active = false; setT($('gMsg'), 'Mikrofon kapandı. Devam etmek için Başla’ya bas.'); setT($('gStart'), 'Başla'); }
+}
+
+/* ---------- ladder game ---------- */
+const G = {on:false, active:false, done:false, step:0, seq:SEQ.up, hold:0, lastIn:0};
+const starSvg = '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>';
+const tgtMidi = () => S.base + G.seq[Math.min(G.step, G.seq.length - 1)];
+function renderStars() {
+  $('stars').innerHTML = G.seq.map((_, i) => `<svg viewBox="0 0 24 24" class="${i < G.step ? 'on' : ''}">${starSvg}</svg>`).join('');
+}
+function showTarget() {
+  const m = tgtMidi(), pc = pcOf(m), chip = $('tChip');
+  chip.textContent = NAMES[pc] + (S.octFree ? '' : (Math.floor(m / 12) - 1));
+  chip.style.setProperty('--c', COLS[pc]); chip.style.setProperty('--i', INKS[pc]);
+  bars.forEach((b, i) => b.classList.toggle('tgt', G.on && NAT[i] === pc));
+}
+function resetGame() {
+  G.seq = SEQ[S.dir] || SEQ.up; G.step = 0; G.active = false; G.done = false; G.hold = 0;
+  renderStars(); showTarget(); $('prog').style.width = '0%';
+  setT($('gMsg'), 'Başla’ya bas, notayı dinle, sonra aynısını söyle.'); setT($('gStart'), 'Başla');
+}
+function playTarget() {
+  G.hold = 0; showTarget(); playTone(tgtMidi(), 1.1);
+  muteUntil = performance.now() + 1400;
+}
+async function startGame() {
+  if (!running && !(await startMic())) return;
+  resetGame(); G.active = true; setT($('gStart'), 'Baştan'); playTarget();
+}
+function success(now) {
+  G.step++; G.hold = 0; renderStars(); $('prog').style.width = '0%';
+  playTone(84, .18, .2); setTimeout(() => playTone(88, .3, .2), 120);
+  if (G.step >= G.seq.length) {
+    G.done = true; G.active = false; muteUntil = now + 600;
+    setT($('gMsg'), 'Bravo! Merdiveni tamamladın, bütün yıldızlar senin!'); setT($('gStart'), 'Yeniden oyna');
+    bars.forEach(b => b.classList.remove('tgt')); confetti();
+  } else {
+    setT($('gMsg'), ['Süper!', 'Harika!', 'Aferin!', 'Çok güzel!'][G.step % 4]);
+    muteUntil = now + 2200;
+    setTimeout(() => { if (G.active) playTarget(); }, 700);
+  }
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fx = $('fx');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.background = COLS[NAT[i % 7]];
+    s.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+    s.style.animationDelay = (Math.random() * .5) + 's';
+    s.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+    s.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px');
+    fx.appendChild(s);
+  }
+  setTimeout(() => { fx.innerHTML = ''; }, 4200);
+}
+function setMode(ladder) {
+  G.on = ladder; document.body.classList.toggle('ladder', ladder);
+  $('mFree').setAttribute('aria-pressed', !ladder); $('mLadder').setAttribute('aria-pressed', ladder);
+  resetGame();
+}
+
+/* ---------- trail canvas ---------- */
+const cv = $('trail'), cx = cv.getContext('2d');
+let CW = 0, CH = 0, dpr = 1, inkC = '#1d1530', muteC = '#655c7a', bgC = '#f4f1fa';
+const readColors = () => { inkC = getComputedStyle(document.body).color; muteC = getComputedStyle($('tip')).color; bgC = getComputedStyle(cv.parentNode.parentNode).backgroundColor; };
+const roTrail = new ResizeObserver(() => { dpr = window.devicePixelRatio || 1; CW = cv.clientWidth; CH = cv.clientHeight; cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); });
+roTrail.observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(readColors, 50));
+readColors();
+const hist = [];
+
+function drawTrail(now, cur) {
+  if (!CW || !CH) return;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, CW, CH);
+  const lo = S.base - 5, hi = S.base + 17, L = 46, R = 12, T = 6, B = 6;
+  const lh = (CH - T - B) / (hi - lo + 1);
+  const y = m => T + (hi + .5 - m) * lh;
+  const x = t => L + (1 - (now - t) / WIN) * (CW - L - R);
+  cx.font = '800 13px Nunito, ui-rounded, system-ui, sans-serif'; cx.textBaseline = 'middle';
+  for (let m = lo; m <= hi; m++) {
+    const pc = pcOf(m); if (!(pc in NIDX)) continue;
+    cx.globalAlpha = .16; cx.fillStyle = COLS[pc]; cx.fillRect(L, y(m) - lh / 2 + 1, CW - L - R, lh - 2); cx.globalAlpha = 1;
+    cx.fillStyle = COLS[pc]; cx.beginPath(); cx.arc(8, y(m), 4.5, 0, 7); cx.fill();
+    cx.fillStyle = pc === 0 ? inkC : muteC; cx.fillText(NAMES[pc], 17, y(m));
+  }
+  if (G.on && !G.done) {
+    const tm = tgtMidi(), tp = pcOf(tm);
+    cx.setLineDash([7, 6]); cx.lineWidth = 2; cx.strokeStyle = inkC;
+    for (let m = lo; m <= hi; m++) if (pcOf(m) === tp && (S.octFree || m === tm)) { cx.beginPath(); cx.moveTo(L, y(m)); cx.lineTo(CW - R, y(m)); cx.stroke(); }
+    cx.setLineDash([]);
+  }
+  cx.save(); cx.beginPath(); cx.rect(L, 0, CW - L - R + 8, CH); cx.clip();
+  cx.lineCap = 'round';
+  let any = false;
+  for (let i = 1; i < hist.length; i++) {
+    const a = hist[i - 1], b = hist[i];
+    if (a.m == null || b.m == null || Math.abs(a.m - b.m) > 1.5) continue;
+    any = true;
+    cx.strokeStyle = COLS[pcOf(Math.round(b.m))]; cx.lineWidth = 2 + b.v * 10;
+    cx.beginPath(); cx.moveTo(x(a.t), y(a.m)); cx.lineTo(x(b.t), y(b.m)); cx.stroke();
+  }
+  if (cur != null) {
+    cx.fillStyle = COLS[pcOf(Math.round(cur))]; cx.strokeStyle = bgC; cx.lineWidth = 3;
+    cx.beginPath(); cx.arc(x(now), clamp(y(cur), T, CH - B), 8, 0, 7); cx.fill(); cx.stroke();
+  }
+  cx.restore();
+  if (!any && cur == null) {
+    cx.fillStyle = muteC; cx.textAlign = 'center'; cx.font = '700 15px Nunito, system-ui, sans-serif';
+    cx.fillText(running ? 'Bir nota söyle, çizgin burada akacak' : 'Mikrofon açılınca sesinin çizgisi burada akar', L + (CW - L - R) / 2, CH / 2);
+    cx.textAlign = 'left';
+  }
+}
+
+/* ---------- main loop ---------- */
+const med = [];
+let lastVoiced = 0, cur = null, dispDb = -90, peakDb = -90, peakT = 0, needle = 0, lastT = performance.now(), litBar = -1;
+const card = $('card'), nName = $('nName'), nOct = $('nOct'), nLet = $('nLet'), hz = $('hz'), hint = $('hint'), ndl = $('needle');
+const ball = $('ball'), mouth = $('mouth'), cover = $('cover'), peak = $('peak'), gateEl = $('gate');
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  let db = -90, midi = null;
+  const muted = G.on && now < muteUntil;
+  if (running && an) {
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const rms = Math.sqrt(s / buf.length);
+    db = rms > 0 ? Math.max(-90, 20 * Math.log10(rms)) : -90;
+    if (db > gateDb() && !muted) {
+      const f = yin(buf, ctx.sampleRate);
+      if (f) { med.push(69 + 12 * Math.log2(f / 440)); if (med.length > 5) med.shift(); }
+      else med.shift();
+    } else med.length = 0;
+    if (med.length >= 3) { const a = med.slice().sort((p, q) => p - q); midi = a[a.length >> 1]; }
+  }
+  if (midi != null) { lastVoiced = now; cur = midi; }
+  const show = cur != null && now - lastVoiced < 350;
+
+  /* intensity meter */
+  dispDb = db > dispDb ? db : Math.max(db, dispDb - 28 * dt);
+  if (dispDb >= peakDb) { peakDb = dispDb; peakT = now; } else if (now - peakT > 1200) peakDb = Math.max(-90, peakDb - 25 * dt);
+  const lvl = v => clamp((v + 70) / 64, 0, 1);
+  const p = lvl(dispDb);
+  cover.style.height = (100 - p * 100) + '%';
+  peak.style.bottom = `calc(${lvl(peakDb) * 100}% - 2px)`; peak.style.opacity = peakDb > -69 ? .8 : 0;
+  gateEl.style.bottom = lvl(gateDb()) * 100 + '%';
+  setT($('pct'), String(Math.round(p * 100)));
+  setT($('db'), dispDb > -89 ? Math.round(dispDb) + ' dB' : '— dB');
+  setT($('lvl'), !running ? 'Sessiz' : dispDb < gateDb() ? 'Çok sessiz' : dispDb < -38 ? 'Hafif' : dispDb < -22 ? 'Güzel' : dispDb < -10 ? 'Güçlü' : 'Çok yüksek!');
+
+  /* note card */
+  if (show) {
+    const n = Math.round(cur), c = (cur - n) * 100, pc = pcOf(n), oct = Math.floor(n / 12) - 1;
+    card.classList.remove('idle');
+    card.style.setProperty('--nc', COLS[pc]); card.style.setProperty('--ni', INKS[pc]);
+    setT(nName, NAMES[pc]); setT(nOct, String(oct)); setT(nLet, LET[pc] + oct);
+    setT(hz, Math.round(440 * 2 ** ((cur - 69) / 12)) + ' Hz');
+    needle += (c - needle) * .35; ndl.style.left = (50 + clamp(needle, -50, 50)) + '%'; ndl.classList.add('on');
+    setT(hint, Math.abs(c) <= S.tol ? 'Tam yerinde!' : c < 0 ? 'Biraz pes: sesini yukarı çıkar ↑' : 'Biraz tiz: sesini aşağı indir ↓');
+    const bi = NIDX[pc];
+    if (bi !== litBar) { if (litBar >= 0) bars[litBar].classList.remove('hit'); if (bi != null) bars[bi].classList.add('hit'); litBar = bi == null ? -1 : bi; }
+    if (centers.length) {
+      const sp = centers[1] - centers[0];
+      const bx = (bi != null ? centers[bi] : (centers[NIDX[pc - 1]] + centers[NIDX[pc - 1] + 1]) / 2) + c / 100 * sp * .5;
+      ball.style.left = clamp(bx, 21, barsEl.clientWidth - 21) + 'px';
+    }
+    ball.style.setProperty('--bc', COLS[pc]); ball.style.setProperty('--bi', INKS[pc]); ball.classList.add('on');
+    mouth.style.transform = `scaleY(${.25 + lvl(dispDb) * .9})`;
+  } else {
+    if (!card.classList.contains('idle')) { card.classList.add('idle'); card.style.removeProperty('--nc'); card.style.removeProperty('--ni'); }
+    setT(nName, '♪'); setT(nOct, ''); setT(nLet, ''); setT(hz, '— Hz'); ndl.classList.remove('on');
+    setT(hint, !running ? 'Mikrofonu aç ve bir nota söyle' : muted ? 'Önce dinle…' : 'Hadi, bir nota söyle!');
+    if (litBar >= 0) { bars[litBar].classList.remove('hit'); litBar = -1; }
+    ball.classList.remove('on');
+  }
+
+  /* ladder scoring */
+  if (G.on && G.active && !G.done) {
+    if (muted) { setT($('gMsg'), 'Dinle…'); $('prog').style.width = '0%'; }
+    else {
+      const tName = NAMES[pcOf(tgtMidi())];
+      if (midi != null) {
+        let d = midi - tgtMidi(); if (S.octFree) d = ((d % 12) + 18) % 12 - 6;
+        const ct = d * 100;
+        if (Math.abs(ct) <= S.tol) { if (!G.hold) G.hold = now; G.lastIn = now; setT($('gMsg'), 'Tut… tut… ' + tName + '!'); }
+        else { if (now - G.lastIn > 200) G.hold = 0; const dirC = Math.abs(ct) <= 150 ? ct : (midi - tgtMidi()) * 100; setT($('gMsg'), (dirC < 0 ? 'Biraz yukarı çık ↑' : 'Biraz aşağı in ↓') + ' (şu an ' + NAMES[pcOf(Math.round(midi))] + ')'); }
+      } else if (now - G.lastIn > 250) { G.hold = 0; setT($('gMsg'), 'Şimdi sen söyle: ' + tName); }
+      const pr = G.hold ? Math.min(1, (now - G.hold) / (HOLD[S.tol] || 700)) : 0;
+      $('prog').style.width = pr * 100 + '%';
+      if (pr >= 1) success(now);
+    }
+  }
+
+  hist.push({t: now, m: show && midi != null ? midi : null, v: lvl(dispDb)});
+  while (hist.length && now - hist[0].t > WIN + 200) hist.shift();
+  drawTrail(now, show ? cur : null);
+}
+
+/* ---------- controls ---------- */
+$('micBtn').addEventListener('click', () => running ? stopMic() : startMic());
+$('mFree').addEventListener('click', () => setMode(false));
+$('mLadder').addEventListener('click', () => setMode(true));
+$('gStart').addEventListener('click', startGame);
+$('replay').addEventListener('click', () => { if (G.done) resetGame(); playTone(tgtMidi(), 1.1); muteUntil = performance.now() + 1400; G.hold = 0; });
+bars.forEach((b, i) => b.addEventListener('click', () => {
+  playTone(S.base + NAT[i], 1);
+  if (G.on) { muteUntil = performance.now() + 1300; G.hold = 0; }
+}));
+const syncSettings = () => {
+  $('sBase').value = String(S.base); $('sDir').value = S.dir; $('sOct').checked = S.octFree; $('sSens').value = String(S.sens);
+  [...$('sTol').children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S.tol)));
+  $('tolNote').textContent = TOLTXT[S.tol] || '';
+  $('zone').style.width = S.tol * 2 + '%';
+};
+$('sBase').addEventListener('change', e => { S.base = +e.target.value; save(); resetGame(); });
+$('sDir').addEventListener('change', e => { S.dir = e.target.value; save(); resetGame(); });
+$('sOct').addEventListener('change', e => { S.octFree = e.target.checked; save(); showTarget(); });
+$('sSens').addEventListener('input', e => { S.sens = +e.target.value; save(); });
+$('sTol').addEventListener('click', e => { const v = +(e.target.dataset && e.target.dataset.v); if (v) { S.tol = v; save(); syncSettings(); } });
+syncSettings(); resetGame(); measure();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
