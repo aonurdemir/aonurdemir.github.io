@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şan Dersi</title>
 <meta name="description" content="Çocuklar için canlı şan dersi: mikrofondan sesi dinler, söylenen notayı (Do Re Mi Fa Sol La Si) ve ses şiddetini gerçek zamanlı gösterir.">
+<script>if(location.protocol==='http:'&&/github\.io$/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -41,7 +42,12 @@ h1{font:800 clamp(28px,3.4vw,40px)/1.05 "Baloo 2",ui-rounded,system-ui,sans-seri
 .mic.on .ico{color:#3ccf5e;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 main{padding:0 max(3vw,16px) 36px;max-width:1320px;margin:0 auto}
-.err{background:#fde7e7;color:#7a1414;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-weight:700}
+.err{background:#fde7e7;color:#5c0f0f;border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.err p{margin:0 0 6px;font-weight:800;font-size:17px}
+.err ol{margin:0 0 12px;padding-left:22px}
+.err li{margin:4px 0}
+.errB{display:flex;flex-wrap:wrap;gap:8px}
+.err .btn{border-color:#5c0f0f;color:#5c0f0f}
 .game{display:none;align-items:center;flex-wrap:wrap;gap:12px 20px;background:var(--ink);color:var(--bg);border-radius:24px;padding:12px 16px;margin-bottom:16px}
 body.ladder .game{display:flex}
 .gT{display:flex;align-items:center;gap:10px;font-weight:800}
@@ -139,7 +145,7 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
   <button id="micBtn" class="mic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="lg">Mikrofonu </span><span id="micTxt">aç</span></span></button>
 </header>
 <main>
-  <div id="err" class="err" hidden></div>
+  <div id="err" class="err" role="alert" hidden><p id="errMsg"></p><ol id="errSteps"></ol><div class="errB"><button class="btn" id="errRetry">Tekrar dene</button><button class="btn" id="errCopy">Bağlantıyı kopyala</button></div></div>
   <section class="game" id="game" aria-label="Merdiven oyunu">
     <div class="gT"><span>Hedef</span><b class="chip" id="tChip">Do</b></div>
     <div class="gMid"><div class="gMsg" id="gMsg">Başla’ya bas, notayı dinle, sonra aynısını söyle.</div><div class="prog"><i id="prog"></i></div></div>
@@ -276,12 +282,32 @@ function yin(b, sr) {
   return sr / bt;
 }
 
-function showErr(msg) { const e = $('err'); e.textContent = msg; e.hidden = !msg; }
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter|LinkedInApp|Snapchat|; wv\)|GSA\/|Claude/i.test(ua) || (isIOS && !/Safari\//.test(ua));
+const plat = isIOS ? (/CriOS/.test(ua) ? 'iosChrome' : 'iosSafari') : isAndroid ? 'android' : /Mac/.test(ua) ? 'mac' : 'desktop';
+const RELOAD = 'Sayfayı yenileyin ve kırmızı mikrofon düğmesine tekrar basın.';
+const HELP = {
+  android: ['Adres çubuğunun solundaki simgeye (kilit ya da ayar simgesi) dokunun → İzinler → Mikrofon → İzin ver.', 'Orada seçenek yoksa: telefonun Ayarlar → Uygulamalar → Chrome → İzinler → Mikrofon → “Uygulamayı kullanırken izin ver”.', RELOAD],
+  iosSafari: ['Adres çubuğundaki “aA” simgesine dokunun → Web Sitesi Ayarları → Mikrofon → İzin Ver.', 'Olmazsa: iPhone Ayarlar → Uygulamalar → Safari → Mikrofon → Sor.', RELOAD],
+  iosChrome: ['iPhone Ayarlar → Uygulamalar → Chrome → Mikrofon anahtarını açın.', 'Chrome’a dönün; ' + RELOAD.toLowerCase(), 'Soru çıkınca “İzin Ver” deyin.'],
+  mac: ['Adres çubuğunun solundaki simgeye tıklayın → Mikrofon → İzin ver.', 'Hâlâ olmuyorsa: Mac’te Sistem Ayarları → Gizlilik ve Güvenlik → Mikrofon → Google Chrome açık olsun.', RELOAD],
+  desktop: ['Adres çubuğunun solundaki simgeye tıklayın → Mikrofon → İzin ver.', 'Hâlâ olmuyorsa: Windows Ayarlar → Gizlilik ve güvenlik → Mikrofon → masaüstü uygulamalarının erişimi açık olsun.', RELOAD],
+  inapp: [isIOS ? 'Sayfayı Safari ya da Chrome’da açın: ekrandaki pusula / paylaş / “…” menüsünden “Safari’de Aç”ı seçin.' : 'Sayfayı Chrome’da açın: sağ üstteki ⋮ menüsünden “Chrome’da aç” ya da “Tarayıcıda aç”ı seçin.', 'Ya da aşağıdaki “Bağlantıyı kopyala”ya basıp Chrome/Safari’nin adres çubuğuna yapıştırın.']
+};
+function showHelp(title, steps) {
+  $('errMsg').textContent = title;
+  $('errSteps').innerHTML = (steps || []).map(t => `<li>${t}</li>`).join('');
+  $('err').hidden = false;
+}
+const hideHelp = () => { $('err').hidden = true; };
 
 async function startMic() {
-  showErr('');
+  hideHelp();
+  if (!window.isSecureContext) { showHelp('Sayfa güvenli olmayan (http) bir adresten açılmış.', ['Bu adresi kullanın: https://aonurdemir.github.io/san-dersi/']); return false; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showErr('Bu sayfa mikrofona erişemiyor. Dosyayı Chrome ile açın (çift tıklayın ya da Chrome penceresine sürükleyin) veya https adresinden açın.');
+    showHelp(inApp ? 'Bu sayfa bir uygulamanın içindeki tarayıcıda açılmış; orada mikrofon kullanılamıyor.' : 'Bu tarayıcı mikrofona erişemiyor.', HELP.inapp);
     return false;
   }
   try {
@@ -289,11 +315,19 @@ async function startMic() {
     stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
     await ctx.resume();
   } catch (e) {
-    showErr(e.name === 'NotAllowedError' ? 'Mikrofon izni verilmedi. Adres çubuğunun solundaki simgeye tıklayın, Mikrofon için “İzin ver” seçin ve sayfayı yenileyin.'
-      : e.name === 'NotFoundError' ? 'Mikrofon bulunamadı. Bir mikrofon ya da kulaklık takıp tekrar deneyin.'
-      : 'Mikrofon açılamadı: ' + e.message);
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError')
+      showHelp(inApp ? 'Uygulama içi tarayıcı mikrofon iznini engelledi.' : 'Mikrofon izni kapalı. Şöyle açabilirsiniz:', inApp ? HELP.inapp : HELP[plat]);
+    else if (n === 'NotSupportedError' || n === 'TypeError')
+      showHelp('Bu tarayıcı burada mikrofonu açmaya izin vermiyor.', HELP.inapp.concat(HELP[plat].slice(-1)));
+    else if (n === 'NotFoundError' || n === 'OverconstrainedError')
+      showHelp('Mikrofon bulunamadı.', ['Bir mikrofon ya da mikrofonlu kulaklık takıp “Tekrar dene”ye basın.']);
+    else if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError')
+      showHelp('Mikrofon şu an başka bir uygulamada kullanılıyor.', ['Telefon görüşmesi, ses kaydı, görüntülü arama ya da mikrofonu kullanan başka bir sekme varsa kapatın.', '“Tekrar dene”ye basın.']);
+    else showHelp('Mikrofon açılamadı (' + (n || 'bilinmeyen hata') + ').', [RELOAD]);
     return false;
   }
+  hideHelp();
   src = ctx.createMediaStreamSource(stream);
   an = ctx.createAnalyser();
   an.fftSize = ctx.sampleRate > 50000 ? 4096 : 2048;
@@ -514,6 +548,20 @@ function frame(now) {
 
 /* ---------- controls ---------- */
 $('micBtn').addEventListener('click', () => running ? stopMic() : startMic());
+$('errRetry').addEventListener('click', () => { if (!running) startMic(); });
+$('errCopy').addEventListener('click', async () => {
+  const u = location.href.split('#')[0];
+  try { await navigator.clipboard.writeText(u); }
+  catch (e) { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  setT($('errCopy'), 'Kopyalandı ✓');
+});
+if (inApp) showHelp('Bu sayfa bir uygulamanın içinden açılmış; mikrofon izni burada çoğu zaman verilemiyor.', HELP.inapp);
+else if (navigator.permissions && navigator.permissions.query) {
+  navigator.permissions.query({name: 'microphone'}).then(st => {
+    const chk = () => { if (st.state === 'denied') showHelp('Bu sitenin mikrofon izni daha önce engellenmiş. Şöyle açabilirsiniz:', HELP[plat]); else if (!running) hideHelp(); };
+    chk(); st.onchange = chk;
+  }).catch(() => {});
+}
 $('mFree').addEventListener('click', () => setMode(false));
 $('mLadder').addEventListener('click', () => setMode(true));
 $('gStart').addEventListener('click', startGame);
