@@ -121,6 +121,32 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
 .chk input{width:20px;height:20px;accent-color:#8e24aa}
 .note{margin:6px 0 0;color:var(--mute);font-size:13px;line-height:1.4}
 .seg.sm button{padding:0 14px}
+.kar{display:none;background:var(--soft);border-radius:28px;padding:14px 16px 16px}
+body.karaoke .kar{display:block}
+body.karaoke .stage,body.karaoke .xylo,body.karaoke .how,body.karaoke .set.lad{display:none}
+.kTop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.kSong{flex:1 1 260px}
+.kSong select{font-weight:800}
+.kSong p{margin:4px 2px 0;color:var(--mute);font-size:14px;font-weight:700}
+.kSong a{color:inherit}
+.kNow{display:flex;gap:14px;font-weight:800;font-size:14px;text-align:center}
+.kNow span{display:block;margin-bottom:2px;color:var(--mute)}
+.kNow .chip{min-width:84px;height:48px;font-size:28px;padding:0 10px;transition:background-color .1s}
+.kNow .chip.off{background:var(--line);color:var(--mute)}
+.kNow .pts{display:block;font:800 40px/48px "Baloo 2",ui-rounded,sans-serif;min-width:74px;font-variant-numeric:tabular-nums}
+.kFig{position:relative;height:clamp(300px,50vh,470px);margin:12px 0;border-radius:18px;background:var(--bg);overflow:hidden}
+.kFig canvas{position:absolute;inset:0;width:100%;height:100%}
+.kRes{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;padding:16px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.kRes[hidden]{display:none}
+.kRes b{font:800 64px/1 "Baloo 2",ui-rounded,sans-serif}
+.kRes p{margin:0;font-weight:700;max-width:34em}
+.kRes svg{width:34px;height:34px;fill:var(--line)}
+.kRes svg.on{fill:#fbc02d}
+.kCtl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.kCtl .btn.pri{min-width:128px}
+.kOpt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-weight:800;font-size:15px}
+.kOpt .seg{background:var(--bg)}
+.kar .note{margin-top:10px;font-size:14px}
 .how{margin-top:16px;border-top:2px solid var(--soft);padding-top:14px;color:var(--mute);font-size:15px}
 .how h2{color:var(--ink);margin-bottom:4px}
 .how ol{margin:0;padding-left:20px;columns:2 340px;column-gap:32px}
@@ -130,7 +156,7 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
 #fx i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 @media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr) 100px;grid-template-areas:"card meter" "trail trail"}.fig{min-height:260px}}
-@media(max-width:600px){header{padding-top:10px;gap:10px}.brand p{display:none}.brand svg{width:40px;height:40px}header>.seg{order:2;flex:1 1 100%}.seg button{flex:1;padding:0 10px}.mic{order:1;padding:0 16px 0 12px}.mic .lg{display:none}#micTxt{text-transform:capitalize}.stage{grid-template-columns:minmax(0,1fr) 78px;gap:10px}.card{min-height:320px;padding:14px 14px 14px;border-radius:22px}.meter{border-radius:22px;padding:12px 4px}.tube{width:36px}.pct{font-size:24px}.bar{border-radius:10px}.bar small{display:none}.bar::before,.bar::after{width:8px;height:8px;margin-left:-4px}.xylo{border-radius:22px}.chip{min-width:70px;height:48px;font-size:28px}}
+@media(max-width:600px){header{padding-top:10px;gap:10px}.brand p{display:none}.brand svg{width:40px;height:40px}header>.seg{order:2;flex:1 1 100%}.seg button{flex:1 1 auto;padding:0 10px}.kCtl>.btn{flex:1}.kSong,.kNow{flex:1 1 100%}.kNow{justify-content:space-between}.kNow>div{flex:1}.kNow .chip{width:100%;height:42px}.kNow .pts{line-height:42px}.kFig{height:clamp(270px,42vh,400px)}.kOpt{justify-content:space-between;flex:1 1 100%}.kOpt .seg button{padding:0 12px}.kar{border-radius:22px;padding:12px}.mic{order:1;padding:0 16px 0 12px}.mic .lg{display:none}#micTxt{text-transform:capitalize}.stage{grid-template-columns:minmax(0,1fr) 78px;gap:10px}.card{min-height:320px;padding:14px 14px 14px;border-radius:22px}.meter{border-radius:22px;padding:12px 4px}.tube{width:36px}.pct{font-size:24px}.bar{border-radius:10px}.bar small{display:none}.bar::before,.bar::after{width:8px;height:8px;margin-left:-4px}.xylo{border-radius:22px}.chip{min-width:70px;height:48px;font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -144,6 +170,7 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
   <div class="seg" role="group" aria-label="Mod">
     <button id="mFree" aria-pressed="true">Serbest</button>
     <button id="mLadder" aria-pressed="false">Merdiven oyunu</button>
+    <button id="mKar" aria-pressed="false">Karaoke</button>
   </div>
   <button id="micBtn" class="mic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="lg">Mikrofonu </span><span id="micTxt">aç</span></span></button>
 </header>
@@ -154,6 +181,19 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
     <div class="gMid"><div class="gMsg" id="gMsg">Başla’ya bas, notayı dinle, sonra aynısını söyle.</div><div class="prog"><i id="prog"></i></div></div>
     <div class="stars" id="stars"></div>
     <div class="gB"><button class="btn" id="replay">Tekrar dinle</button><button class="btn pri" id="gStart">Başla</button></div>
+  </section>
+  <section class="kar" aria-label="Karaoke">
+    <div class="kTop">
+      <div class="kSong"><select id="kSel" aria-label="Şarkı"></select><p id="kInfo"></p></div>
+      <div class="kNow"><div><span>Hedef</span><b class="chip off" id="kT">–</b></div><div><span>Sen</span><b class="chip off" id="kY">–</b></div><div><span>Puan</span><b class="pts" id="kS">0</b></div></div>
+    </div>
+    <div class="kFig"><canvas id="kCv" aria-label="Akan referans notalar ve senin sesin"></canvas><div class="kRes" id="kRes" hidden></div></div>
+    <div class="kCtl">
+      <button class="btn pri" id="kSing">Söyle</button><button class="btn" id="kListen">Önce dinle</button>
+      <div class="kOpt"><span>Söylerken çalsın</span><div class="seg sm" id="kBack" role="group" aria-label="Söylerken çalsın"><button data-v="off">Sessiz</button><button data-v="music">Müzik</button><button data-v="guide">Notalar</button></div></div>
+      <div class="kOpt"><span>Hız</span><div class="seg sm" id="kRate" role="group" aria-label="Hız"><button data-v="0.6">%60</button><button data-v="0.8">%80</button><button data-v="1">%100</button></div></div>
+    </div>
+    <p class="note" id="kNote"></p>
   </section>
   <section class="stage">
     <div class="card idle" id="card">
@@ -182,15 +222,15 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
     <div class="xfoot"><p class="tip" id="tip">Bir çubuğa dokun, o notanın sesini duy. Az geliyorsa telefonun sesini aç ya da “En yüksek”i seç.</p><div class="seg sm" id="sVol" role="group" aria-label="Ksilofon ses düzeyi"><button data-v="1">Normal</button><button data-v="2">Yüksek</button><button data-v="3">En yüksek</button></div></div>
   </section>
   <section class="settings" aria-label="Ayarlar">
-    <div class="set"><label class="t" for="sBase">Ses aralığı</label>
+    <div class="set lad"><label class="t" for="sBase">Ses aralığı</label>
       <select id="sBase"><option value="60">Çocuk / kadın sesi (Do4 · 262 Hz)</option><option value="48">Erkek sesi (Do3 · 131 Hz)</option><option value="72">Çok ince ses (Do5 · 523 Hz)</option></select>
       <p class="note">Merdivenin başladığı Do ve çizginin aralığı.</p></div>
     <div class="set"><span class="t">Zorluk</span>
       <div class="seg sm" id="sTol" role="group" aria-label="Zorluk"><button data-v="40">Kolay</button><button data-v="25">Orta</button><button data-v="12">Zor</button></div>
-      <p class="note" id="tolNote"></p></div>
-    <div class="set"><label class="t" for="sDir">Merdiven yönü</label>
-      <select id="sDir"><option value="up">Yukarı çık (Do → üst Do)</option><option value="down">Aşağı in (üst Do → Do)</option><option value="updown">Çık ve geri in</option></select>
+      <p class="note" id="tolNote"></p>
       <label class="chk"><input type="checkbox" id="sOct"> Oktav fark etmesin</label></div>
+    <div class="set lad"><label class="t" for="sDir">Merdiven yönü</label>
+      <select id="sDir"><option value="up">Yukarı çık (Do → üst Do)</option><option value="down">Aşağı in (üst Do → Do)</option><option value="updown">Çık ve geri in</option></select></div>
     <div class="set"><label class="t" for="sSens">Mikrofon hassasiyeti</label>
       <input type="range" id="sSens" min="1" max="10" step="1">
       <p class="note">Oda gürültülüyse azalt, ses algılanmıyorsa artır. Ölçerdeki kesikli çizgi eşiği gösterir.</p></div>
@@ -201,6 +241,7 @@ input[type=range]{width:100%;height:32px;accent-color:#8e24aa}
       <li><b>Mikrofonu aç</b>’a bas; Chrome izin sorarsa “İzin ver” de.</li>
       <li><b>Serbest</b> modda bir nota söyle: adı, rengi, ne kadar pes ya da tiz olduğu ve şiddeti anında görünür.</li>
       <li><b>Merdiven oyunu</b>nda önce hedef notayı dinle, sonra aynı sesi söyleyip çubuk dolana kadar tut. Her doğru nota bir yıldız.</li>
+      <li><b>Karaoke</b>de referans notalar akar; sesini onların üstüne oturtarak puan topla.</li>
       <li>Kulaklık takarsan çalınan örnek ses mikrofona karışmaz. Ksilofon çubuklarına dokunarak notaları dinleyebilirsin.</li>
     </ol>
   </section>
@@ -281,8 +322,8 @@ const ensureCtx = () => {
 
 /* full, sustained tone with strong upper harmonics: small phone speakers carry it, the soft clipper keeps it loud without crackle */
 const HARM = [[1, 1], [2, .8], [3, .6], [4, .45], [5, .3], [6, .2], [8, .1]];
-function playTone(midi, dur = 1, rel = 1) {
-  const c = ensureCtx(), f = 440 * 2 ** ((midi - 69) / 12), t = c.currentTime + .03, v = .2 * rel;
+function playTone(midi, dur = 1, rel = 1, wait = 0) {
+  const c = ensureCtx(), f = 440 * 2 ** ((midi - 69) / 12), t = c.currentTime + .03 + wait, v = .2 * rel;
   const g = c.createGain();
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(v, t + .012);
@@ -419,6 +460,7 @@ function stopMic() {
   if (src) src.disconnect();
   stream = src = an = null; med.length = 0; setSession('playback');
   $('micBtn').classList.remove('on'); setT($('micTxt'), 'aç'); setT($('status'), 'Mikrofon kapalı');
+  if (K.mode === 'sing') { kStop(); kSync(); }
   if (G.active && !G.done) { G.active = false; setT($('gMsg'), 'Mikrofon kapandı. Devam etmek için Başla’ya bas.'); setT($('gStart'), 'Başla'); }
 }
 
@@ -477,9 +519,10 @@ function confetti() {
   }
   setTimeout(() => { fx.innerHTML = ''; }, 4200);
 }
-function setMode(ladder) {
-  G.on = ladder; document.body.classList.toggle('ladder', ladder);
-  $('mFree').setAttribute('aria-pressed', !ladder); $('mLadder').setAttribute('aria-pressed', ladder);
+function setMode(mode) {
+  G.on = mode === 'ladder'; K.on = mode === 'karaoke';
+  if (K.mode) { kStop(); kSync(); }
+  [['mFree', 'free'], ['mLadder', 'ladder'], ['mKar', 'karaoke']].forEach(([b, v]) => { $(b).setAttribute('aria-pressed', mode === v); document.body.classList.toggle(v, mode === v); });
   resetGame();
 }
 
@@ -533,6 +576,200 @@ function drawTrail(now, cur) {
     cx.fillText(running ? 'Bir nota söyle, çizgin burada akacak' : 'Mikrofon açılınca sesinin çizgisi burada akar', L + (CW - L - R) / 2, CH / 2);
     cx.textAlign = 'left';
   }
+}
+
+/* ---------- karaoke ---------- */
+/* song: t title, a artist, b bpm, o first beat (s), d length (s), u music url, l store link, n notes: 2+2+2 base36 chars = start delta (10 ms), length (10 ms), midi */
+const TW = [0,0,7,7,9,9,7,5,5,4,4,2,2,0], TM = [7,7,5,5,4,4,2], beat = 60 / 92;
+const tuneNotes = (() => {
+  let t = 0; const out = [];
+  [TW, TM, TM, TW].forEach(ph => ph.forEach((st, i) => { const l = i % 7 === 6 ? 2 : 1; out.push({s: t * beat, e: (t + l) * beat - .07, m: 60 + st}); t += l; }));
+  return out;
+})();
+const SONGS = [{id: 'yildiz', t: 'Daha Dün Annemizin', a: 'Çocuk şarkısı · kolay', b: 92, o: 0, notes: tuneNotes}];
+function readSong(o) {
+  const n = String(o.n || ''), notes = []; let at = 0;
+  for (let i = 0; i + 6 <= n.length && notes.length < 3000; i += 6) {
+    const [ds, len, m] = [0, 2, 4].map(k => parseInt(n.substr(i + k, 2), 36));
+    if (!(len > 0 && m > 30 && m < 100) || isNaN(ds)) return null;
+    at += ds; notes.push({s: at / 100, e: (at + len) / 100, m});
+  }
+  if (!notes.length) return null;
+  const url = (v, re) => re.test(String(v || '')) ? String(v) : '';
+  return {id: 'x:' + String(o.t).slice(0, 80), t: String(o.t || 'Adsız şarkı').slice(0, 80), a: String(o.a || '').slice(0, 80), b: clamp(+o.b || 0, 0, 300), o: +o.o || 0,
+    u: url(o.u, /^https:\/\/audio-ssl\.itunes\.apple\.com\/[^\s]+$/), l: url(o.l, /^https:\/\/music\.apple\.com\/[^\s]+$/), notes};
+}
+/* songs arrive in the link itself (#s=…), so they stay on this device */
+let extra = [];
+try { extra = JSON.parse(localStorage.getItem('sanDersiSongs') || '[]'); } catch (e) {}
+function importHash() {
+  const h = /^#s=([\w-]+)$/.exec(location.hash); if (!h) return null;
+  try {
+    const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))), sg = readSong(raw);
+    if (!sg) return null;
+    extra = extra.filter(x => x.t !== raw.t).concat(raw);
+    try { localStorage.setItem('sanDersiSongs', JSON.stringify(extra)); } catch (e) {}
+    return sg.id;
+  } catch (e) { return null; }
+}
+const KTOL = {40: .9, 25: .6, 12: .35};
+const K = {on: false, mode: '', song: SONGS[0], t: 0, rate: 1, last: 0, samples: [], ev: null, gi: 0, started: false, waitT: 0, back: 'off', au: null, tok: 0};
+const kv = $('kCv'), kx = kv.getContext('2d');
+let KW = 0, KH = 0, kd = 1, kBg = '#fff';
+const roK = new ResizeObserver(() => { kd = window.devicePixelRatio || 1; KW = kv.clientWidth; KH = kv.clientHeight; kv.width = Math.round(KW * kd); kv.height = Math.round(KH * kd); if (KW) { readColors(); kBg = getComputedStyle(kv.parentNode).backgroundColor; } });
+roK.observe(kv);
+const songEnd = () => K.song.notes[K.song.notes.length - 1].e;
+const fold = (m, ref) => S.octFree ? m + 12 * Math.round((ref - m) / 12) : m;
+
+/* how much of every note was hit when the voice is read `lat` seconds late */
+function evaluate(samples, lat) {
+  const ns = K.song.notes, tol = KTOL[S.tol] || .9, per = ns.map(() => ({hit: 0, off: 0, n: 0, spans: []}));
+  let i = 0, hit = 0;
+  for (let k = 0; k < samples.length; k++) {
+    const q = samples[k], ts = q.t - lat, dt = k ? clamp(q.t - samples[k - 1].t, 0, .1) : 0;
+    while (i < ns.length && ts > ns[i].e) i++;
+    if (i >= ns.length) break;
+    const n = ns[i], g = Math.min(.08, (n.e - n.s) * .25);
+    if (ts < n.s || q.m == null) continue;
+    const d = fold(q.m, n.m) - n.m, pn = per[i];
+    if (Math.abs(d) < 3) { pn.off += d * dt; pn.n += dt; }
+    if (Math.abs(d) > tol) continue;
+    if (ts >= n.s + g) { pn.hit += dt; hit += dt; }
+    const sp = pn.spans[pn.spans.length - 1];
+    if (sp && ts - sp[1] < .09) sp[1] = ts; else pn.spans.push([ts - dt, ts]);
+  }
+  return {per, hit};
+}
+const needed = upTo => K.song.notes.reduce((a, n) => a + Math.max(0, Math.min(n.e, upTo) - n.s - Math.min(.08, (n.e - n.s) * .25)), 0);
+
+function kStop(msg) {
+  K.mode = ''; K.tok++; if (K.au) { try { K.au.pause(); } catch (e) {} }
+  setT($('kSing'), 'Söyle'); setT($('kListen'), 'Önce dinle'); if (msg) setT($('kNote'), msg);
+}
+function kPick(id) {
+  kStop(); K.song = SONGS.find(x => x.id === id) || SONGS[0];
+  K.samples = []; K.ev = null; K.t = 0; $('kRes').hidden = true; setT($('kS'), '0');
+  K.au = null;
+  if (K.song.u) { K.au = new Audio(); K.au.preload = 'auto'; K.au.src = K.song.u; K.au.onerror = () => { K.noMusic = true; }; K.noMusic = false; }
+  const inf = $('kInfo'); inf.textContent = K.song.a + ' · ' + K.song.notes.length + ' nota';
+  if (K.song.l) { const a = document.createElement('a'); a.href = K.song.l; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Apple Music’te aç'; inf.append(' · ', a); }
+  if (S.best && S.best[K.song.id]) inf.append(' · en iyi puanın ' + S.best[K.song.id]);
+  $('kSel').value = K.song.id; kSync();
+}
+function kSync() {
+  const music = !!K.song.u, bk = S.kBack === 'music' && !music ? 'guide' : S.kBack || 'off';
+  K.back = bk;
+  [...$('kBack').children].forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === bk)); if (b.dataset.v === 'music') b.hidden = !music; });
+  [...$('kRate').children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === (S.kRate || 1))));
+  setT($('kNote'), bk === 'off' ? '“Önce dinle” ile melodiyi öğren, sonra “Söyle”ye bas: notalar sessizce akar, sesini renkli çubukların üstüne oturt.'
+    : 'Kulaklık takılı olmalı. Yoksa mikrofon hoparlördeki ' + (bk === 'music' ? 'şarkıcıyı' : 'notaları') + ' duyar, puanı sen değil o alır.');
+}
+async function kStart(mode) {
+  if (K.mode) { const same = K.mode === mode; kStop(); kSync(); if (same) return; }
+  const tok = ++K.tok, back = mode === 'listen' ? (K.song.u ? 'music' : 'guide') : K.back;
+  ensureCtx(); hideHelp(); $('kRes').hidden = true;
+  if (back === 'music' && K.au) { try { const pr = K.au.play(); if (pr) pr.catch(() => {}); K.au.pause(); K.au.currentTime = 0; } catch (e) {} } // unlock inside the tap
+  if (mode === 'listen') { if (running) stopMic(); }
+  else if (!running && !(await startMic())) return;
+  if (tok !== K.tok) return;
+  const first = K.song.notes[0];
+  K.mode = mode; K.src = K.noMusic && back === 'music' ? 'guide' : back; K.rate = S.kRate || 1;
+  K.samples = []; K.ev = null; K.gi = 0; K.started = false; K.waitT = 0; K.last = performance.now();
+  K.t = first.s - (mode === 'listen' ? 1.5 : 3.6) * K.rate;
+  if (K.src === 'music') K.t = Math.min(K.t, -.3);
+  if (mode === 'sing' && K.src === 'off') playRef(() => playTone(first.m, 1), 1); // starting pitch, then silence
+  setT(mode === 'listen' ? $('kListen') : $('kSing'), 'Durdur'); setT($('kS'), '0'); kSync();
+  if (back === 'music' && K.src === 'guide') setT($('kNote'), 'Müzik açılamadı; onun yerine notaları çalıyorum.');
+}
+function kClock(now) {
+  const dt = clamp((now - K.last) / 1000, 0, .5); K.last = now;
+  if (K.src !== 'music' || K.t < 0) { K.t += dt * K.rate; if (K.src !== 'music' || K.t < 0) return; K.t = 0; }
+  const a = K.au;
+  if (!K.started) { K.started = true; K.t = 0; a.playbackRate = K.rate; a.preservesPitch = true; const pr = a.play(); if (pr) pr.catch(() => { K.noMusic = true; }); }
+  if (a.currentTime > 0 && !a.paused) { K.waitT = 0; K.t += dt * K.rate; const er = a.currentTime - K.t; K.t = Math.abs(er) > .12 ? a.currentTime : K.t + er * .06; }
+  else if (a.ended) K.t += dt * K.rate;
+  else { K.waitT += dt; if (K.noMusic || K.waitT > 6) { K.src = 'guide'; a.pause(); setT($('kNote'), 'Müzik açılamadı; onun yerine notaları çalıyorum.'); } }
+}
+function kFinish() {
+  const sing = K.mode === 'sing'; kStop(); kSync(); if (!sing) return;
+  const tot = needed(1e9) || 1;
+  let lat = S.lat == null ? .08 : S.lat, best = evaluate(K.samples, lat);
+  for (let l = 0; l <= .5; l += .02) { const e = evaluate(K.samples, l); if (e.hit > best.hit + tot * .015) { best = e; lat = l; } }
+  if (best.hit / tot > .25) { S.lat = Math.round(lat * 100) / 100; save(); }
+  K.ev = best;
+  const sc = Math.round(clamp(best.hit / tot, 0, 1) * 100), stars = sc >= 85 ? 5 : sc >= 70 ? 4 : sc >= 50 ? 3 : sc >= 30 ? 2 : sc >= 10 ? 1 : 0;
+  let off = 0, n = 0; const miss = {};
+  best.per.forEach((q, i) => { off += q.off; n += q.n; const nt = K.song.notes[i], pc = pcOf(nt.m), x = miss[pc] || (miss[pc] = [0, 0]); x[0] += Math.max(0, nt.e - nt.s - q.hit); x[1] += nt.e - nt.s; });
+  const avg = n ? off / n * 100 : 0, w = Object.entries(miss).filter(([, v]) => v[1] > .8).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1])[0];
+  S.best = S.best || {}; const old = S.best[K.song.id] || 0, rec = old > 0 && sc > old; if (sc > old) { S.best[K.song.id] = sc; save(); }
+  const tips = n < 1 ? 'Sesini neredeyse hiç duyamadım. Telefona yaklaş ya da mikrofon hassasiyetini artır.'
+    : (Math.abs(avg) < 12 ? 'Sesin tam kararında.' : avg < 0 ? 'Genelde biraz pes kaldın: sesini azıcık yukarı taşı.' : 'Genelde biraz tize kaçtın: sesini azıcık aşağı al.') + (w && sc < 95 ? ' En çok ' + NAMES[w[0]] + ' notasında zorlandın.' : '');
+  setT($('kS'), String(sc));
+  $('kRes').innerHTML = `<b>${sc}</b><div>${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" class="${i <= stars ? 'on' : ''}">${starSvg}</svg>`).join('')}</div><p>${rec ? 'Yeni rekor! ' : ''}${tips}</p>`;
+  $('kRes').hidden = false; if (stars >= 4) confetti();
+}
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function chipSet(el, m) { const pc = m == null ? -1 : pcOf(Math.round(m)); setT(el, pc < 0 ? '–' : NAMES[pc]); el.classList.toggle('off', pc < 0); if (pc >= 0) { el.style.setProperty('--c', COLS[pc]); el.style.setProperty('--i', INKS[pc]); } }
+
+function kFrame(now, midi, loud) {
+  const ns = K.song.notes, lat = (S.lat == null ? .08 : S.lat);
+  if (K.mode) {
+    kClock(now);
+    if (K.src === 'guide') while (K.gi < ns.length && ns[K.gi].s - K.t < .15 * K.rate) { const q = ns[K.gi++]; if (q.s >= K.t - .05) playTone(q.m, Math.max(.16, (q.e - q.s) / K.rate + .05), .75, Math.max(0, (q.s - K.t) / K.rate)); }
+    if (K.mode === 'sing') {
+      K.samples.push({t: K.t, m: midi, v: loud});
+      if (K.samples.length % 6 === 0) { K.ev = evaluate(K.samples, lat); const nd = needed(K.t - lat); setT($('kS'), String(nd > .3 ? Math.round(clamp(K.ev.hit / nd, 0, 1) * 100) : 0)); }
+    }
+    if (K.t > songEnd() + .7) kFinish();
+  }
+  if (!KW || !KH) return;
+  const c = kx, sec = KW < 560 ? 5.2 : 8, L = 48, px = (KW - L) / sec, X0 = L + (KW - L) * .3, t = K.t;
+  const lo = Math.min(...ns.map(n => n.m)) - 2, hi = Math.max(...ns.map(n => n.m)) + 2, lh = KH / (hi - lo + 1), y = m => (hi + .5 - m) * lh, x = q => X0 + (q - t) * px;
+  c.setTransform(kd, 0, 0, kd, 0, 0); c.clearRect(0, 0, KW, KH); c.textBaseline = 'middle'; c.lineCap = c.lineJoin = 'round';
+  const nowI = ns.findIndex(n => t < n.e), tg = nowI >= 0 && t >= ns[nowI].s - .05 ? ns[nowI] : null, near = nowI >= 0 ? ns[nowI] : ns[ns.length - 1];
+  for (let m = lo; m <= hi; m++) if ((m - lo) % 2) { c.globalAlpha = .045; c.fillStyle = inkC; c.fillRect(L, y(m) - lh / 2, KW - L, lh); }
+  if (K.song.b) { const bl = 60 / K.song.b; c.globalAlpha = .1; c.fillStyle = inkC; for (let q = K.song.o + Math.ceil((t - (X0 - L) / px - K.song.o) / bl) * bl; x(q) < KW; q += bl) c.fillRect(x(q), 0, 1, KH); }
+  c.globalAlpha = 1;
+  c.save(); c.beginPath(); c.rect(L, 0, KW - L, KH); c.clip();
+  c.font = '800 14px Nunito, ui-rounded, system-ui, sans-serif'; c.textAlign = 'left';
+  const bh = Math.min(lh * 1.25, 30);
+  ns.forEach((n, i) => {
+    const a = x(n.s), b = x(n.e); if (b < L - 4 || a > KW + 4) return;
+    const col = COLS[pcOf(n.m)], yy = y(n.m) - bh / 2, w = Math.max(4, b - a - 2);
+    rr(c, a, yy, w, bh, 7); c.fillStyle = kBg; c.fill(); c.globalAlpha = n === tg ? .5 : .28; c.fillStyle = col; c.fill(); c.globalAlpha = 1;
+    const e = K.ev && K.ev.per[i];
+    if (e && e.spans.length) { c.save(); c.clip(); c.fillStyle = col; e.spans.forEach(q => c.fillRect(x(q[0]), yy, Math.max(1, (q[1] - q[0]) * px + 1), bh)); c.restore(); rr(c, a, yy, w, bh, 7); }
+    c.lineWidth = 2; c.strokeStyle = col; c.stroke();
+    const nm = NAMES[pcOf(n.m)], tw = c.measureText(nm).width;
+    if (w > tw + 10) { c.fillStyle = e && e.hit > (n.e - n.s) * .3 ? INKS[pcOf(n.m)] : inkC; c.fillText(nm, a + 6, y(n.m) + 1); }
+  });
+  c.fillStyle = inkC; c.globalAlpha = .55; c.fillRect(X0 - 1, 0, 2, KH); c.globalAlpha = 1;
+  /* your voice, folded to the octave of the song */
+  const sm = K.samples, pts = [];
+  for (let i = sm.length - 1, q = nowI < 0 ? ns.length - 1 : nowI; i >= 0; i--) {
+    const ts = sm[i].t - lat; if (x(ts) < L - 10) break;
+    while (q > 0 && ts < ns[q].s - .1) q--;
+    pts.push(sm[i].m == null ? null : [x(ts), y(clamp(fold(sm[i].m, ns[q].m), lo - .4, hi + .4)), sm[i].v]);
+  }
+  for (const pass of [0, 1]) for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i]; if (!a || !b || Math.abs(a[1] - b[1]) > lh * 2.6) continue;
+    c.strokeStyle = pass ? inkC : kBg; c.lineWidth = (2 + b[2] * (KW < 560 ? 2.5 : 4)) + (pass ? 0 : 3);
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+  }
+  if (K.mode === 'sing' && midi != null) {
+    const fy = y(clamp(fold(midi, near.m), lo, hi)), ok = tg && Math.abs(fold(midi, tg.m) - tg.m) <= (KTOL[S.tol] || .9);
+    c.fillStyle = ok ? '#fbc02d' : kBg; c.strokeStyle = inkC === kBg ? '#888' : inkC; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(X0, fy, 15, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = ok ? '#1d1530' : inkC; c.beginPath(); c.arc(X0 - 5, fy - 4, 2, 0, 7); c.arc(X0 + 5, fy - 4, 2, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(X0, fy + 5, 3.5, 1.2 + loud * 4, 0, 0, 7); c.fill();
+  }
+  c.restore();
+  c.font = '800 13px Nunito, ui-rounded, system-ui, sans-serif';
+  const used = new Set(ns.map(n => n.m));
+  for (let m = lo; m <= hi; m++) if (used.has(m)) { c.fillStyle = COLS[pcOf(m)]; c.beginPath(); c.arc(8, y(m), 4.5, 0, 7); c.fill(); c.fillStyle = tg && tg.m === m ? inkC : muteC; c.fillText(NAMES[pcOf(m)], 16, y(m) + 1); }
+  const lead = (ns[0].s - t) / K.rate;
+  if (K.mode && lead > 0 && lead <= 3) { c.fillStyle = inkC; c.font = '800 84px "Baloo 2", ui-rounded, sans-serif'; c.textAlign = 'center'; c.fillText(String(Math.ceil(lead)), L + (X0 - L) / 2, KH / 2); c.textAlign = 'left'; }
+  chipSet($('kT'), K.mode && tg ? tg.m : null); chipSet($('kY'), K.mode === 'sing' ? midi : null);
 }
 
 /* ---------- main loop ---------- */
@@ -618,14 +855,14 @@ function frame(now) {
 
   hist.push({t: now, m: show && midi != null ? midi : null, v: lvl(dispDb)});
   while (hist.length && now - hist[0].t > WIN + 200) hist.shift();
-  drawTrail(now, show ? cur : null);
+  if (K.on) kFrame(now, midi, p); else drawTrail(now, show ? cur : null);
 }
 
 /* ---------- controls ---------- */
 $('micBtn').addEventListener('click', () => running ? stopMic() : startMic());
 $('errRetry').addEventListener('click', () => { if (!running) startMic(); });
 $('errCopy').addEventListener('click', async () => {
-  const u = location.href.split('#')[0];
+  const u = location.href;
   try { await navigator.clipboard.writeText(u); }
   catch (e) { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
   setT($('errCopy'), 'Kopyalandı ✓');
@@ -637,8 +874,22 @@ else if (navigator.permissions && navigator.permissions.query) {
     chk(); st.onchange = chk;
   }).catch(() => {});
 }
-$('mFree').addEventListener('click', () => setMode(false));
-$('mLadder').addEventListener('click', () => setMode(true));
+$('mFree').addEventListener('click', () => setMode('free'));
+$('mLadder').addEventListener('click', () => setMode('ladder'));
+$('mKar').addEventListener('click', () => setMode('karaoke'));
+$('kSing').addEventListener('click', () => kStart('sing'));
+$('kListen').addEventListener('click', () => kStart('listen'));
+$('kSel').addEventListener('change', e => kPick(e.target.value));
+$('kBack').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v) { S.kBack = v; save(); kStop(); kSync(); } });
+$('kRate').addEventListener('click', e => { const v = +(e.target.dataset && e.target.dataset.v); if (v) { S.kRate = v; save(); kStop(); kSync(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && K.mode) { kStop(); kSync(); } });
+function loadSongs() {
+  const id = importHash();
+  SONGS.splice(1); extra.forEach(r => { const q = readSong(r); if (q) SONGS.unshift(q); });
+  $('kSel').replaceChildren(...SONGS.map(q => { const o = document.createElement('option'); o.value = q.id; o.textContent = q.t; return o; }));
+  kPick(id || SONGS[0].id); if (id) setMode('karaoke');
+}
+window.addEventListener('hashchange', loadSongs);
 $('gStart').addEventListener('click', startGame);
 $('replay').addEventListener('click', () => { if (G.done) resetGame(); const pz = playRef(() => playTone(tgtMidi(), 1.3), 1.3); muteUntil = performance.now() + 1300 + (pz ? 1000 : 300); G.hold = 0; });
 bars.forEach((b, i) => b.addEventListener('click', () => {
@@ -661,7 +912,7 @@ $('sOct').addEventListener('change', e => { S.octFree = e.target.checked; save()
 $('sSens').addEventListener('input', e => { S.sens = +e.target.value; save(); });
 $('sVol').addEventListener('click', e => { const v = +(e.target.dataset && e.target.dataset.v); if (v) { S.vol = v; save(); syncSettings(); playTone(S.base + 7, .8); } });
 $('sTol').addEventListener('click', e => { const v = +(e.target.dataset && e.target.dataset.v); if (v) { S.tol = v; save(); syncSettings(); } });
-syncSettings(); resetGame(); measure();
+syncSettings(); resetGame(); measure(); loadSongs();
 requestAnimationFrame(frame);
 }
 </script>
