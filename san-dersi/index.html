@@ -16,7 +16,7 @@
    COLOUR  white / night-plum ground, ink #1d1530, seven bar colours red→purple, one per note
    TYPE    Baloo 2 800 display + Nunito text
    LAYOUT  laptop: note card | intensity meter | voice trail, xylophone full width below; phone: card+meter, trail, xylophone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16102a);--ink:light-dark(#1d1530,#f3efff);--soft:light-dark(#f4f1fa,#221a3b);--line:light-dark(#e2daef,#3a2e5a);--mute:light-dark(#655c7a,#aea4c8);--wood:light-dark(#c08a52,#7a5532)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16102a);--ink:light-dark(#1d1530,#f3efff);--soft:light-dark(#f4f1fa,#221a3b);--line:light-dark(#e2daef,#3a2e5a);--mute:light-dark(#655c7a,#aea4c8);--wood:light-dark(#c08a52,#7a5532);--hot:light-dark(#8e24aa,#fbc02d);--dim:light-dark(#b9b1ca,#6f6490)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -142,6 +142,17 @@ body.karaoke .stage,body.karaoke .xylo,body.karaoke .how,body.karaoke .set.lad{d
 .kRes p{margin:0;font-weight:700;max-width:34em}
 .kRes svg{width:34px;height:34px;fill:var(--line)}
 .kRes svg.on{fill:#fbc02d}
+.kLyr{min-height:112px;margin:0 0 12px;padding:10px 12px;border-radius:18px;background:var(--bg);display:grid;align-content:center;gap:4px;text-align:center}
+.kL{font:800 clamp(23px,3.4vw,38px)/1.25 "Baloo 2",ui-rounded,sans-serif;text-wrap:balance;min-height:1.25em}
+.kL.nxt{font-size:clamp(16px,2vw,21px);color:var(--mute);opacity:.8}
+.kL i{font-style:normal;white-space:pre}
+.kL.cur i{--p:0%;color:transparent;background:linear-gradient(90deg,var(--hot) var(--p),var(--dim) var(--p));-webkit-background-clip:text;background-clip:text}
+.kLyr .btn{justify-self:center;border-style:dashed;border-color:var(--mute)}
+.kEdit{margin-top:12px;display:grid;gap:8px}
+.kEdit[hidden],.kLyr [hidden],.kCtl [hidden]{display:none}
+.kEdit label{font-weight:800}
+.kEdit textarea{width:100%;min-height:170px;font:16px/1.5 Nunito,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+.kEdit div{display:flex;gap:8px}
 .kCtl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .kCtl .btn.pri{min-width:128px}
 .kOpt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-weight:800;font-size:15px}
@@ -156,7 +167,7 @@ body.karaoke .stage,body.karaoke .xylo,body.karaoke .how,body.karaoke .set.lad{d
 #fx i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 @media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr) 100px;grid-template-areas:"card meter" "trail trail"}.fig{min-height:260px}}
-@media(max-width:600px){header{padding-top:10px;gap:10px}.brand p{display:none}.brand svg{width:40px;height:40px}header>.seg{order:2;flex:1 1 100%}.seg button{flex:1 1 auto;padding:0 10px}.kCtl>.btn{flex:1}.kSong,.kNow{flex:1 1 100%}.kNow{justify-content:space-between}.kNow>div{flex:1}.kNow .chip{width:100%;height:42px}.kNow .pts{line-height:42px}.kFig{height:clamp(270px,42vh,400px)}.kOpt{justify-content:space-between;flex:1 1 100%}.kOpt .seg button{padding:0 12px}.kar{border-radius:22px;padding:12px}.mic{order:1;padding:0 16px 0 12px}.mic .lg{display:none}#micTxt{text-transform:capitalize}.stage{grid-template-columns:minmax(0,1fr) 78px;gap:10px}.card{min-height:320px;padding:14px 14px 14px;border-radius:22px}.meter{border-radius:22px;padding:12px 4px}.tube{width:36px}.pct{font-size:24px}.bar{border-radius:10px}.bar small{display:none}.bar::before,.bar::after{width:8px;height:8px;margin-left:-4px}.xylo{border-radius:22px}.chip{min-width:70px;height:48px;font-size:28px}}
+@media(max-width:600px){header{padding-top:10px;gap:10px}.brand p{display:none}.brand svg{width:40px;height:40px}header>.seg{order:2;flex:1 1 100%}.seg button{flex:1 1 auto;padding:0 10px}.kCtl>.btn{flex:1}.kSong,.kNow{flex:1 1 100%}.kNow{justify-content:space-between}.kNow>div{flex:1}.kNow .chip{width:100%;height:42px}.kNow .pts{line-height:42px}.kFig{height:clamp(240px,36vh,380px)}.kLyr{min-height:104px;padding:8px}.kOpt{justify-content:space-between;flex:1 1 100%}.kOpt .seg button{padding:0 12px}.kar{border-radius:22px;padding:12px}.mic{order:1;padding:0 16px 0 12px}.mic .lg{display:none}#micTxt{text-transform:capitalize}.stage{grid-template-columns:minmax(0,1fr) 78px;gap:10px}.card{min-height:320px;padding:14px 14px 14px;border-radius:22px}.meter{border-radius:22px;padding:12px 4px}.tube{width:36px}.pct{font-size:24px}.bar{border-radius:10px}.bar small{display:none}.bar::before,.bar::after{width:8px;height:8px;margin-left:-4px}.xylo{border-radius:22px}.chip{min-width:70px;height:48px;font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -188,11 +199,14 @@ body.karaoke .stage,body.karaoke .xylo,body.karaoke .how,body.karaoke .set.lad{d
       <div class="kNow"><div><span>Hedef</span><b class="chip off" id="kT">–</b></div><div><span>Sen</span><b class="chip off" id="kY">–</b></div><div><span>Puan</span><b class="pts" id="kS">0</b></div></div>
     </div>
     <div class="kFig"><canvas id="kCv" aria-label="Akan referans notalar ve senin sesin"></canvas><div class="kRes" id="kRes" hidden></div></div>
+    <div class="kLyr" id="kLyr"><div class="kL cur" id="kL1" hidden></div><div class="kL nxt" id="kL2" hidden></div><button class="btn" id="kAdd">Sözleri ekle: hece hece dolan alt yazı</button></div>
     <div class="kCtl">
       <button class="btn pri" id="kSing">Söyle</button><button class="btn" id="kListen">Önce dinle</button>
       <div class="kOpt"><span>Söylerken çalsın</span><div class="seg sm" id="kBack" role="group" aria-label="Söylerken çalsın"><button data-v="off">Sessiz</button><button data-v="music">Müzik</button><button data-v="guide">Notalar</button></div></div>
       <div class="kOpt"><span>Hız</span><div class="seg sm" id="kRate" role="group" aria-label="Hız"><button data-v="0.6">%60</button><button data-v="0.8">%80</button><button data-v="1">%100</button></div></div>
+      <button class="btn" id="kEd" hidden>Sözleri düzenle</button>
     </div>
+    <div class="kEdit" id="kEdit" hidden><label for="kTxt">Şarkının sözlerini yapıştır. Tamamını yapıştırabilirsin; çalan bölümü uygulama bulur.</label><textarea id="kTxt" spellcheck="false" autocomplete="off"></textarea><div><button class="btn pri" id="kSave">Kaydet</button><button class="btn" id="kCancel">Vazgeç</button><button class="btn" id="kDel" hidden>Sil</button></div><p class="note" id="kEditMsg" role="status"></p></div>
     <p class="note" id="kNote"></p>
   </section>
   <section class="stage">
@@ -595,9 +609,15 @@ function readSong(o) {
     at += ds; notes.push({s: at / 100, e: (at + len) / 100, m});
   }
   if (!notes.length) return null;
+  const y = String(o.y || ''), syl = []; at = 0;
+  for (let i = 0; i + 5 <= y.length && syl.length < 3000; i += 5) {
+    const ds = parseInt(y.substr(i, 2), 36), len = parseInt(y.substr(i + 2, 2), 36), v = 'aeıioöuü'[y[i + 4]];
+    if (!(len > 0) || isNaN(ds) || !v) return null;
+    at += ds; syl.push({s: at / 100, e: (at + len) / 100, v});
+  }
   const url = (v, re) => re.test(String(v || '')) ? String(v) : '';
   return {id: 'x:' + String(o.t).slice(0, 80), t: String(o.t || 'Adsız şarkı').slice(0, 80), a: String(o.a || '').slice(0, 80), b: clamp(+o.b || 0, 0, 300), o: +o.o || 0,
-    u: url(o.u, /^https:\/\/audio-ssl\.itunes\.apple\.com\/[^\s]+$/), l: url(o.l, /^https:\/\/music\.apple\.com\/[^\s]+$/), notes};
+    u: url(o.u, /^https:\/\/audio-ssl\.itunes\.apple\.com\/[^\s]+$/), l: url(o.l, /^https:\/\/music\.apple\.com\/[^\s]+$/), notes, syl: syl.length ? syl : null};
 }
 /* songs arrive in the link itself (#s=…), so they stay on this device */
 let extra = [];
@@ -620,6 +640,86 @@ const roK = new ResizeObserver(() => { kd = window.devicePixelRatio || 1; KW = k
 roK.observe(kv);
 const songEnd = () => K.song.notes[K.song.notes.length - 1].e;
 const fold = (m, ref) => S.octFree ? m + 12 * Math.round((ref - m) / 12) : m;
+
+/* ---------- subtitles ---------- */
+const VOW = 'aeıioöuü', NEAR = {a: 'e', e: 'a', 'ı': 'i', i: 'ı', o: 'ö', 'ö': 'o', u: 'ü', 'ü': 'u'};
+const lowTr = c => c === 'İ' ? 'i' : c === 'I' ? 'ı' : c.toLowerCase().replace('â', 'a').replace('î', 'i').replace('û', 'u');
+/* Turkish: every syllable has one vowel, and one consonant right before a vowel opens its syllable */
+function syllables(word) {
+  const ch = [...word], vi = ch.map((c, i) => VOW.includes(lowTr(c)) ? i : -1).filter(i => i >= 0);
+  if (!vi.length) return [];
+  const cut = [0];
+  for (let k = 1; k < vi.length; k++) { let j = vi[k]; if (j - 1 > vi[k - 1] && /\p{L}/u.test(ch[j - 1])) j--; cut.push(j); }
+  return cut.map((a, k) => ({x: ch.slice(a, k + 1 < cut.length ? cut[k + 1] : ch.length).join(''), v: lowTr(ch[vi[k]])}));
+}
+function parseLyrics(text) {
+  const out = [];
+  text.split(/\r?\n/).forEach((ln, li) => {
+    if (/^\s*[[(].*[\])]\s*$/.test(ln)) return; // [Nakarat] and the like
+    let carry = '';
+    ln.trim().split(/\s+/).forEach((w, wi) => {
+      const sy = syllables(w); if (!sy.length) { carry += w ? w + ' ' : ''; return; }
+      sy[0].x = carry + sy[0].x; carry = ''; sy[sy.length - 1].x += ' ';
+      sy.forEach((q, i) => out.push({...q, li, w0: i === 0}));
+    });
+  });
+  return out.slice(0, 4000);
+}
+/* lay the pasted words over the timed syllables; the clip may sit anywhere inside the full lyrics */
+function alignLyrics(text, song) {
+  const P = parseLyrics(text), Q = song.syl || song.notes.map(n => ({s: n.s, e: n.e, v: ''})), n = Q.length, m = P.length;
+  if (!m) return null;
+  const at = new Array(m).fill(-1); let good = 0;
+  if (!Q[0].v) for (let i = 0; i < Math.min(n, m); i++) { at[i] = i; good++; }
+  else {
+    const W = m + 1, D = new Float32Array((n + 1) * W), B = new Uint8Array((n + 1) * W);
+    for (let i = 1; i <= n; i++) { D[i * W] = -1.2 * i; B[i * W] = 2; }
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+      const a = Q[i - 1].v, b = P[j - 1].v, d = D[(i - 1) * W + j - 1] + (a === b ? 2 : NEAR[a] === b ? .4 : -1), u = D[(i - 1) * W + j] - 1.2, l = D[i * W + j - 1] - 1.2;
+      const r = Math.max(d, u, l); D[i * W + j] = r; B[i * W + j] = r === d ? 1 : r === u ? 2 : 3;
+    }
+    let j = 0; for (let k = 1; k <= m; k++) if (D[n * W + k] > D[n * W + j]) j = k;
+    for (let i = n; i > 0;) { const b = B[i * W + j]; if (b === 1) { at[j - 1] = i - 1; if (Q[i - 1].v === P[j - 1].v) good++; i--; j--; } else if (b === 2) i--; else j--; }
+  }
+  const idx = at.map((v, i) => v >= 0 ? i : -1).filter(i => i >= 0);
+  if (!idx.length || good / n < (Q[0].v ? .6 : 0)) return {ok: false, good, n};
+  let a = idx[0], z = idx[idx.length - 1];
+  while (a > 0 && !P[a].w0) a--;
+  while (z + 1 < m && !P[z + 1].w0) z++;
+  const lines = []; let t = Q[at[idx[0]]].s;
+  for (let i = a; i <= z; i++) {
+    const q = Q[at[i]], sy = {x: P[i].x, s: q ? q.s : t, e: q ? q.e : t + .01}; t = sy.e;
+    const ln = lines[lines.length - 1];
+    if (!ln || P[i].li !== ln.li || (P[i].w0 && ln.sy.length >= 15)) lines.push({li: P[i].li, sy: [sy]}); else ln.sy.push(sy);
+  }
+  return {ok: true, good, n, lines};
+}
+let lyr = {}; try { lyr = JSON.parse(localStorage.getItem('sanDersiLyr') || '{}'); } catch (e) {}
+const Ly = {lines: null, cur: -2, els: []};
+function lyrLoad() {
+  const tx = lyr[K.song.id], r = tx ? alignLyrics(tx, K.song) : null;
+  Ly.lines = r && r.ok ? r.lines : null; Ly.cur = -2; $('kL1').textContent = $('kL2').textContent = '';
+  $('kAdd').hidden = !!Ly.lines; $('kL1').hidden = $('kL2').hidden = !Ly.lines; $('kEd').hidden = !Ly.lines;
+  return r;
+}
+function lyrEdit(open) { $('kEdit').hidden = !open; if (open) { $('kTxt').value = lyr[K.song.id] || ''; setT($('kEditMsg'), ''); $('kDel').hidden = !lyr[K.song.id]; $('kTxt').focus(); } }
+function lyrSave() {
+  const tx = $('kTxt').value.trim(), old = lyr[K.song.id]; if (!tx) return;
+  lyr[K.song.id] = tx; const r = lyrLoad();
+  if (!r || !r.ok) { if (old) lyr[K.song.id] = old; else delete lyr[K.song.id]; lyrLoad(); setT($('kEditMsg'), 'Bu sözler şarkının çalan bölümüyle eşleşmedi. Doğru şarkının sözlerini, mümkünse tamamını yapıştırıp tekrar dene.'); return; }
+  try { localStorage.setItem('sanDersiLyr', JSON.stringify(lyr)); } catch (e) {}
+  $('kTxt').blur(); lyrEdit(false); document.querySelector('.kar').scrollIntoView({block: 'start'}); setT($('kNote'), 'Sözler yerleşti: ' + r.n + ' heceden ' + r.good + ' tanesi tam oturdu.');
+}
+function lyrFrame(t) {
+  const L = Ly.lines; if (!L) return;
+  let i = L.findIndex(l => t < l.sy[l.sy.length - 1].e + .12); if (i < 0) i = L.length - 1;
+  if (i !== Ly.cur) {
+    Ly.cur = i;
+    Ly.els = L[i].sy.map(q => { const e = document.createElement('i'); e.textContent = q.x; return e; });
+    $('kL1').replaceChildren(...Ly.els); $('kL2').textContent = L[i + 1] ? L[i + 1].sy.map(q => q.x).join('') : '';
+  }
+  L[i].sy.forEach((q, k) => { const v = Math.round(clamp((t - q.s) / (q.e - q.s), 0, 1) * 100) + '%', e = Ly.els[k]; if (e._p !== v) { e._p = v; e.style.setProperty('--p', v); } });
+}
 
 /* how much of every note was hit when the voice is read `lat` seconds late */
 function evaluate(samples, lat) {
@@ -654,7 +754,7 @@ function kPick(id) {
   const inf = $('kInfo'); inf.textContent = K.song.a + ' · ' + K.song.notes.length + ' nota';
   if (K.song.l) { const a = document.createElement('a'); a.href = K.song.l; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Apple Music’te aç'; inf.append(' · ', a); }
   if (S.best && S.best[K.song.id]) inf.append(' · en iyi puanın ' + S.best[K.song.id]);
-  $('kSel').value = K.song.id; kSync();
+  $('kSel').value = K.song.id; kSync(); lyrLoad(); lyrEdit(false);
 }
 function kSync() {
   const music = !!K.song.u, bk = S.kBack === 'music' && !music ? 'guide' : S.kBack || 'off';
@@ -722,6 +822,7 @@ function kFrame(now, midi, loud) {
     }
     if (K.t > songEnd() + .7) kFinish();
   }
+  lyrFrame(K.t);
   if (!KW || !KH) return;
   const c = kx, sec = KW < 560 ? 5.2 : 8, L = 48, px = (KW - L) / sec, X0 = L + (KW - L) * .3, t = K.t;
   const lo = Math.min(...ns.map(n => n.m)) - 2, hi = Math.max(...ns.map(n => n.m)) + 2, lh = KH / (hi - lo + 1), y = m => (hi + .5 - m) * lh, x = q => X0 + (q - t) * px;
@@ -879,6 +980,11 @@ $('mLadder').addEventListener('click', () => setMode('ladder'));
 $('mKar').addEventListener('click', () => setMode('karaoke'));
 $('kSing').addEventListener('click', () => kStart('sing'));
 $('kListen').addEventListener('click', () => kStart('listen'));
+$('kAdd').addEventListener('click', () => lyrEdit(true));
+$('kEd').addEventListener('click', () => lyrEdit($('kEdit').hidden));
+$('kCancel').addEventListener('click', () => lyrEdit(false));
+$('kSave').addEventListener('click', lyrSave);
+$('kDel').addEventListener('click', () => { delete lyr[K.song.id]; try { localStorage.setItem('sanDersiLyr', JSON.stringify(lyr)); } catch (e) {} lyrLoad(); lyrEdit(false); });
 $('kSel').addEventListener('change', e => kPick(e.target.value));
 $('kBack').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v) { S.kBack = v; save(); kStop(); kSync(); } });
 $('kRate').addEventListener('click', e => { const v = +(e.target.dataset && e.target.dataset.v); if (v) { S.kRate = v; save(); kStop(); kSync(); } });
